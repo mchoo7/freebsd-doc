@@ -25,12 +25,19 @@ usage() {
 	exit 1
 }
 
-# Look for gpg
-gpg=$(which gpg)
-if [ -z "${gpg}" -o ! -x "${gpg}" ] ; then
-	error "gpg does not seem to be installed"
+# Look for sequoia-chameleon-gnupg
+gpg=$(which gpg-sq)
+
+if [ $? -gt 0 -o -z "${gpg}" -o ! -x "${gpg}" ] ; then
+	# If gpg-sq is not found, look for gnupg
+	gpg=$(which gpg)
+
+	if [ $? -gt 0 -o -z "${gpg}" -o ! -x "${gpg}" ] ; then
+		error "Cannot find gpg-sq or gpg"
+	fi
 fi
-gpg() {
+
+_gpg() {
 	LANG=C "${gpg}" \
 	    --display-charset utf-8 \
 	    --no-greeting \
@@ -42,13 +49,13 @@ gpg() {
 
 # Look up key by key ID
 getkeybyid() {
-	gpg --with-colons --list-keys "$1" 2>/dev/null | awk -F: \
+	_gpg --with-colons --list-keys "$1" 2>/dev/null | awk -F: \
 	    '$5 ~ /^\([0-9A-F]{8}\)?'"$1"'$/i && $12 ~ /ESC/ { print $5 }'
 }
 
 # Look up key by email
 getkeybyemail() {
-	gpg --with-colons --list-keys "$1" 2>/dev/null | awk -F: \
+	_gpg --with-colons --list-keys "$1" 2>/dev/null | awk -F: \
 	    '$10 ~ /<'"$1"'>/i && $12 ~ /ESC/ { print $5 }'
 }
 
@@ -119,12 +126,12 @@ info "Generating ${keyfile}..."
     echo ''
     echo '[.literal-block-margin]'
     echo '....'
-    gpg --fingerprint ${keyids}
+    _gpg --fingerprint ${keyids}
     echo '....'
     echo ''
     echo '[.literal-block-margin]'
     echo '....'
-    gpg --no-version --armor --export ${keyids}
+    _gpg --no-version --armor --export ${keyids}
     echo '....'
 ) >"${keyfile}"
 

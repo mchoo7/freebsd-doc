@@ -39,10 +39,16 @@ usage() {
 	exit 1
 }
 
-# Look for gpg
-gpg=$(which gpg)
+# Look for sequoia-chameleon-gnupg
+gpg=$(which gpg-sq)
+
 if [ $? -gt 0 -o -z "${gpg}" -o ! -x "${gpg}" ] ; then
-	error "Cannot find gpg"
+	# If gpg-sq is not found, look for gnupg
+	gpg=$(which gpg)
+
+	if [ $? -gt 0 -o -z "${gpg}" -o ! -x "${gpg}" ] ; then
+		error "Cannot find gpg-sq or gpg"
+	fi
 fi
 
 # Set up our internal default gpg invocation options
