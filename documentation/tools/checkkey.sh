@@ -174,9 +174,9 @@ for key in ${keyids} ; do
 	case ${algonum} in
 		"1")	algo="RSA" ;;
 		"17")	algo="DSA" ;;
-		"18")	algo="ECC" ;;
+		"18")	algo="ECDH" ;;
 		"19")	algo="ECDSA" ;;
-		"22")	algo="EDDSA" ;;
+		"22")	algo="EdDSALegacy" ;;
 		*)	algo="*UNKNOWN*" ;;
 	esac
 
@@ -190,7 +190,7 @@ for key in ${keyids} ; do
 		DSA)	if [ "${bitlen}" -le 1024 ]; then \
 				badkey "DSA, but not DSA-2"; \
 			fi ;;
-		EDDSA)	;;
+		EdDSALegacy)	;;
 		*)	badkey "non-preferred algorithm"
 	esac
 
