@@ -187,10 +187,6 @@ for key in ${keyids} ; do
 	echo "key ${key}: ${algo}, ${bitlen} bits"
 	case ${algo} in
 		RSA)	;;
-		DSA)	if [ "${bitlen}" -le 1024 ]; then \
-				badkey "DSA, but not DSA-2"; \
-			fi ;;
-		EdDSALegacy)	;;
 		*)	badkey "non-preferred algorithm"
 	esac
 
