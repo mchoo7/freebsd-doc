@@ -183,6 +183,13 @@ for key in ${keyids} ; do
 		"18")	algo="ECDH" ;;
 		"19")	algo="ECDSA" ;;
 		"22")	algo="EdDSALegacy" ;;
+		"27") algo="Ed25519" ;;
+		"28") algo="Ed448" ;;
+		"30") algo="ML-DSA-65+Ed25519" ;;
+		"31") algo="ML-DSA-87+Ed448" ;;
+		"32") algo="SLH-DSA-SHAKE-128s" ;;
+		"33") algo="SLH-DSA-SHAKE-128f" ;;
+		"34") algo="SLH-DSA-SHAKE-256s" ;;
 		*)	algo="*UNKNOWN*" ;;
 	esac
 
@@ -193,10 +200,17 @@ for key in ${keyids} ; do
 	echo "key ${key}: ${algo}, ${bitlen} bits"
 	case ${algo} in
 		RSA)	;;
-		*)	badkey "non-preferred algorithm"
+		Ed25519) ;;
+		Ed448) ;;
+		ML-DSA-65+Ed25519) ;;
+		ML-DSA-87+Ed448) ;;
+		SLH-DSA-SHAKE-128s) ;;
+		SLH-DSA-SHAKE-128f) ;;
+		SLH-DSA-SHAKE-256s) ;;
+		*)	badkey "non-preferred algorithm: ${algo}"
 	esac
 
-	# self-signatures must not use MD5 or SHA1
+	# Hash algorithms must not be MD5 or SHA1
 	IFS=""
 	sig_algonum=$( echo $key_info | \
 		awk '$1 == "digest" && $2 == "algo" {sub(",", "", $3); print $3; exit 0}' )
@@ -205,17 +219,20 @@ for key in ${keyids} ; do
 		1) sigs="MD5";;
 		2) sigs="SHA1";;
 		3) sigs="RIPEMD160";;
-		8) sigs="SHA256";;
-		9) sigs="SHA384";;
-		10) sigs="SHA512";;
-		11) sigs="SHA224";;
-		*)
+		8) sigs="SHA2-256";;
+		9) sigs="SHA2-384";;
+		10) sigs="SHA2-512";;
+		11) sigs="SHA2-224";;
+		12) sigs="SHA3-256";;
+		14) sigs="SHA3-512";;
+		*) sigs="*UNKNOWN*";;
 	esac
-	for sig in ${sigs}; do
-		if [ "${sig}" = "MD5" -o "${sig}" = "SHA1" ]; then
+	case sigs in
+		MD5|SHA1|"*UNKNOWN*")
 			badkey "self-signature ${sig}"
-		fi
-	done
+			;;
+		*) ;;
+	esac
 
 	# digest algo pref must include at least one member of SHA-2
 	# at a higher priority than both MD5 and SHA1
